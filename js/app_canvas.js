@@ -20,6 +20,7 @@
     const trackerX = ctx.trackerX;
     const trackerY = ctx.trackerY;
     const rulers = ctx.rulers;
+    const camera = ctx.camera || { enabled: false, state: { k: 1 }, screenToWorld: function (x, y) { return { x: x, y: y }; }, handlePointerDown: function () { return false; }, handlePointerMove: function () { return false; }, handlePointerUp: function () { return false; }, onGestureStart: function () {} };
     let panels = ctx.panels || null;
 
     function setPanels(p) {
@@ -37,13 +38,26 @@
       }
     }
 
-    function getStageCoords(e) {
+    // Screen (viewport) pixels relative to the stage: used for rulers/trackers and drag thresholds.
+    function getScreenCoords(e) {
       const rect = stage.getBoundingClientRect();
       return {
         x: Math.round(e.clientX - rect.left),
         y: Math.round(e.clientY - rect.top)
       };
     }
+
+    // World units (identity in canvas_mode 0): used for every saved coordinate.
+    function getStageCoords(e) {
+      const sc = getScreenCoords(e);
+      const wc = camera.screenToWorld(sc.x, sc.y);
+      return { x: Math.round(wc.x), y: Math.round(wc.y) };
+    }
+
+    camera.onGestureStart(function () {
+      cancelLongPressTimer();
+      dragContext = null;
+    });
 
     function renderConnectors() {
       if (!connectorLayer) return;
@@ -117,7 +131,7 @@
           const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
           dot.setAttribute('cx', anchor.cx);
           dot.setAttribute('cy', anchor.cy);
-          dot.setAttribute('r', anchor.radius || 6);
+          dot.setAttribute('r', (anchor.radius || 6) / Math.min(1, camera.state.k));
           dot.setAttribute(
             'class',
             'be-anchor-dot' + (conn.isLoopback ? ' be-anchor-dot--loopback' : '')
@@ -128,7 +142,7 @@
           const hit = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
           hit.setAttribute('cx', anchor.cx);
           hit.setAttribute('cy', anchor.cy);
-          hit.setAttribute('r', '14');
+          hit.setAttribute('r', String(14 / Math.min(1, camera.state.k)));
           hit.setAttribute('class', 'be-anchor-hit');
           hit.dataset.connectorId = String(conn.id);
           hit.dataset.anchorIndex = String(anchorIdx);
@@ -245,17 +259,20 @@
     }
 
     stage.addEventListener('pointermove', function (e) {
+      const screen = getScreenCoords(e);
+      trackerX.style.display = 'block';
+      trackerY.style.display = 'block';
+      trackerX.style.left = `${screen.x}px`;
+      trackerY.style.top = `${screen.y}px`;
+
+      if (camera.handlePointerMove(e)) return;
+
       const coords = getStageCoords(e);
       const x = coords.x;
       const y = coords.y;
 
-      trackerX.style.display = 'block';
-      trackerY.style.display = 'block';
-      trackerX.style.left = `${x}px`;
-      trackerY.style.top = `${y}px`;
-
       if (dragContext) {
-        const movedDist = Math.hypot(x - dragContext.startX, y - dragContext.startY);
+        const movedDist = Math.hypot(screen.x - dragContext.startScreenX, screen.y - dragContext.startScreenY);
         if (movedDist > LONG_PRESS_MOVE_TOLERANCE_PX) {
           cancelLongPressTimer();
           if (!dragContext.hasDragged) {
@@ -295,18 +312,15 @@
     });
 
     stage.addEventListener('pointerdown', function (e) {
-      if (e.button !== 0) return;
       if (!state.isInitialized) return;
 
       cancelLongPressTimer();
       longPressTriggered = false;
 
-      const coords = getStageCoords(e);
-      const x = coords.x;
-      const y = coords.y;
-
       // Click on anchor dot (midpoint, loopback anchor point, or redirect side branch anchor) to insert component
-      const anchorHit = e.target.closest('.be-anchor-hit') || e.target.closest('.be-anchor-dot');
+      const anchorHit = (e.button === 0 && !(camera.isPanTool && camera.isPanTool()))
+        ? (e.target.closest('.be-anchor-hit') || e.target.closest('.be-anchor-dot'))
+        : null;
       if (anchorHit) {
         e.stopPropagation();
         if (anchorHit.dataset.redirectNodeId) {
@@ -327,6 +341,14 @@
         return;
       }
 
+      if (camera.handlePointerDown(e)) return;
+      if (e.button !== 0) return;
+
+      const screenStart = getScreenCoords(e);
+      const coords = getStageCoords(e);
+      const x = coords.x;
+      const y = coords.y;
+
       // Select & drag node, or hold for 450ms long-press to open specific Node Properties panel
       const hitEl = e.target.closest('.be-shape');
       if (hitEl) {
@@ -341,6 +363,8 @@
             nodeId: id,
             startX: x,
             startY: y,
+            startScreenX: screenStart.x,
+            startScreenY: screenStart.y,
             offsetX: x - node.cx,
             offsetY: y - node.cy,
             hasDragged: false
@@ -371,6 +395,7 @@
     });
 
     stage.addEventListener('pointerup', function (e) {
+      if (camera.handlePointerUp(e)) { cancelLongPressTimer(); dragContext = null; return; }
       cancelLongPressTimer();
       if (dragContext) {
         dragContext = null;
@@ -384,7 +409,8 @@
       }
     });
 
-    stage.addEventListener('pointercancel', function () {
+    stage.addEventListener('pointercancel', function (e) {
+      camera.handlePointerUp(e);
       cancelLongPressTimer();
       dragContext = null;
     });

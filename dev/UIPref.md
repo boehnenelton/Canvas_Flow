@@ -1,4 +1,4 @@
-# BEJSON Flow — User UI & Design Preferences (`dev/UIPref.md`)
+# Canvas Flow — User UI & Design Preferences (`dev/UIPref.md`)
 
 **Author:** Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton  
 **License:** PolyForm Noncommercial License 1.0.0 (`PolyForm-Noncommercial-1.0.0`)

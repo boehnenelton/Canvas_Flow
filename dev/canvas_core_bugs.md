@@ -1,5 +1,5 @@
 # Canvas Core Audit & Bug Record
-`lib/Canvas/lib_bejson_canvas_core.js` · rewritten 2026-11-23 · core v1.1.0 · BEJSON Flow PKG111
+`lib/Canvas/lib_bejson_canvas_core.js` · rewritten 2026-11-23 · core v1.1.0 · Canvas Flow PKG111
 
 The 2026-11-22 record (BUG-CC-01..06) described v1.0.0. Re-audited against the shipped v1.0.1 file: five of six were already
 fixed. This record replaces it. Every behavioural change below is gated by `canvasMode` (0 legacy default, 1 scaled world,

@@ -94,7 +94,49 @@
     }
   ];
 
+  const PAN_SVG = `
+    <svg class="be-tool-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3"/>
+    </svg>
+  `;
+  const ZOOM_IN_SVG = `
+    <svg class="be-tool-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5M11 8v6M8 11h6"/>
+    </svg>
+  `;
+  const ZOOM_OUT_SVG = `
+    <svg class="be-tool-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5M8 11h6"/>
+    </svg>
+  `;
+  const FIT_SVG = `
+    <svg class="be-tool-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>
+    </svg>
+  `;
+
+  // Camera options (canvas_mode >= 1 only). `camera` marks a one-shot action that never becomes the active option.
+  function buildCameraOptions(camera) {
+    const wi = (typeof camera.worldInfo === 'function') ? camera.worldInfo() : { canvasMode: 1 };
+    const opts = [
+      { id: 'selector-pan', label: 'Pan', icon: PAN_SVG, showLabelAlways: true },
+      { id: 'camera-zoom-out', label: 'Zoom -', icon: ZOOM_OUT_SVG, camera: 'zoomOut', showLabelAlways: true },
+      { id: 'camera-zoom-in', label: 'Zoom +', icon: ZOOM_IN_SVG, camera: 'zoomIn', showLabelAlways: true },
+      { id: 'camera-fit', label: 'Fit All', icon: FIT_SVG, camera: 'fit', showLabelAlways: true },
+      { id: 'camera-100', label: '100%', icon: FIT_SVG, camera: 'actualSize', showLabelAlways: true }
+    ];
+    if (wi.canvasMode === 2) {
+      for (let r = 0; r < wi.pageRows; r++) {
+        for (let c = 0; c < wi.pageCols; c++) {
+          opts.push({ id: 'camera-page-' + c + '-' + r, label: 'X' + (c + 1) + 'Y' + (r + 1), icon: FIT_SVG, camera: 'page', col: c, row: r, showLabelAlways: true });
+        }
+      }
+    }
+    return opts;
+  }
+
   function init(ctx) {
+    const camera = ctx.camera || null;
     const store = ctx.store;
     const state = store.state;
     const runtime = ctx.runtime || null;
@@ -110,7 +152,16 @@
       };
     }
 
+    if (camera && camera.enabled) {
+      camera.worldInfo = function () { return store.getWorldInfo(); };
+      const selectorTool = TOOL_REGISTRY.find(function (t) { return t.id === 'selector'; });
+      selectorTool.options = selectorTool.options.concat(buildCameraOptions(camera));
+    }
+
     function updateStageCursor() {
+      if (camera && camera.enabled) {
+        camera.setPanTool(state.activeToolId === 'selector' && state.activeOptionByTool.selector === 'selector-pan');
+      }
       const isPlacing = state.activeToolId === 'shape' && state.activeOptionByTool.shape === 'square';
       stage.classList.toggle('be-canvas-stage--placing', isPlacing);
       stage.classList.toggle('be-canvas-stage--selecting', !isPlacing);
@@ -172,7 +223,11 @@
 
     function selectMainTool(toolId, forceSelect) {
       if (!forceSelect && state.activeToolId === toolId) {
-        state.activeToolId = null;
+        if (toolId === 'selector') {
+          state.activeOptionByTool.selector = 'selector-primary';
+        } else {
+          state.activeToolId = null;
+        }
       } else {
         state.activeToolId = toolId;
         const tool = TOOL_REGISTRY.find(function (t) { return t.id === toolId; });
@@ -186,6 +241,11 @@
     }
 
     function selectToolOption(toolId, optionId, optDef) {
+      if (optDef && optDef.camera && camera && camera.enabled) {
+        if (optDef.camera === 'page') camera.fitPage(optDef.col, optDef.row);
+        else camera[optDef.camera]();
+        return;
+      }
       state.activeOptionByTool[toolId] = optionId;
 
       if (toolId === 'flow' && runtime && optDef && optDef.action) {

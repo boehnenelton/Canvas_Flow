@@ -1,10 +1,10 @@
-# BEJSON Flow
+# Canvas Flow
 
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm_Noncommercial_1.0.0-DE2626.svg)](LICENSE)
 [![Format: BEJSON 104a / MFDB-132](https://img.shields.io/badge/Format-BEJSON_104a_%7C_MFDB--132-000000.svg)](index.html)
 [![Version: 1.1.0 (PKG 110)](https://img.shields.io/badge/Version-1.1.0_(PKG_110)-DE2626.svg)](bejson_project.json)
 
-**BEJSON Flow** is a spatial directed-graph workflow editor, simulation engine, and command-line runtime built on top of the Universal Canvas Core Framework (`lib_bejson_canvas_core.js`) and the `Canvas_Flow` extension family. It combines deterministic 8-lane horizontal quantization and $R_y = 32\text{px}$ vertical rhythm with center-first `(cx, cy)` node addressing, midpoint and multi-anchor backward loopback connectors, shape-specific functional preset fields, constant custom fields, conditional termination gates, and interactive step-by-step flow execution.
+**Canvas Flow** is a spatial directed-graph workflow editor, simulation engine, and command-line runtime built on top of the Universal Canvas Core Framework (`lib_bejson_canvas_core.js`) and the `Canvas_Flow` extension family. It combines deterministic 8-lane horizontal quantization and $R_y = 32\text{px}$ vertical rhythm with center-first `(cx, cy)` node addressing, midpoint and multi-anchor backward loopback connectors, shape-specific functional preset fields, constant custom fields, conditional termination gates, and interactive step-by-step flow execution.
 
 ---
 
@@ -48,7 +48,7 @@
 
 ## 1. Overview & Key Capabilities
 
-BEJSON Flow models every flowchart diagram as a validated tabular BEJSON 104a and `MFDB-132` multi-entity database while presenting an interactive spatial canvas in the browser and a 49-column tool in the terminal.
+Canvas Flow models every flowchart diagram as a validated tabular BEJSON 104a and `MFDB-132` multi-entity database while presenting an interactive spatial canvas in the browser and a 49-column tool in the terminal.
 
 Key technical capabilities include:
 
@@ -65,13 +65,13 @@ Key technical capabilities include:
 9. **Interactive Main Toolbar Transport (`Play`, `Pause`, `Resume`, `Stop`):** Selecting `Flow` in the primary toolbar exposes asynchronous step-by-step execution controls with live canvas node/connector highlighting and real-time step/elapsed-millisecond telemetry.
 
 ![Startup File Gate Modal](images/01_startup_gate.png)
-*_Figure 1: BEJSON Flow Startup File Gate enforcing session initialization or MFDB-132 package import._*
+*_Figure 1: Canvas Flow Startup File Gate enforcing session initialization or MFDB-132 package import._*
 
 ---
 
 ## 2. Prerequisites & Setup
 
-BEJSON Flow operates with zero external npm runtime dependencies in both browser and Node.js environments.
+Canvas Flow operates with zero external npm runtime dependencies in both browser and Node.js environments.
 
 - **Browser Runtime:** Any modern HTML5/ES6 browser (Chromium, Firefox, WebKit) supporting Canvas 2D, inline SVG, and CSS Grid.
 - **Command-Line & Test Runtime:** Node.js `>= 18.0.0` (tested on Node.js v26+).
@@ -80,8 +80,8 @@ BEJSON Flow operates with zero external npm runtime dependencies in both browser
 To clone and configure the repository locally:
 
 ```bash
-git clone https://github.com/boehnenelton/BEJSON_Flow.git
-cd BEJSON_Flow
+git clone https://github.com/boehnenelton/Canvas_Flow.git
+cd Canvas_Flow
 ```
 
 If integrating with local environment variables, set `PROJECT_ROOT` to your checkout directory:
@@ -139,7 +139,7 @@ node lib/Canvas_Flow/flow_cli.js simulate ./my_flow.104a.bejson
 
 ### 4.1 Startup File Gate & Session Initialization
 
-Upon launch, BEJSON Flow presents a modal Startup File Gate (`#be-startup-gate`). This guarantees that every active canvas session is backed by a named BEJSON 104a / `MFDB-132` store before any nodes or connectors are mutated.
+Upon launch, Canvas Flow presents a modal Startup File Gate (`#be-startup-gate`). This guarantees that every active canvas session is backed by a named BEJSON 104a / `MFDB-132` store before any nodes or connectors are mutated.
 
 ### 4.2 Anchor-Driven Component Insertion
 
@@ -208,7 +208,7 @@ Selecting **Flow** in the Row 1 main toolbar populates Row 2 with transport cont
 
 ### 5.1 Layered Module Topology
 
-BEJSON Flow enforces strict modular isolation across four architectural layers. The foundational serialization and spatial libraries (`lib/Core/` and `lib/Canvas/`) are immutable baselines; all flow semantics live in `lib/Canvas_Flow/` and `js/`.
+Canvas Flow enforces strict modular isolation across four architectural layers. The foundational serialization and spatial libraries (`lib/Core/` and `lib/Canvas/`) are immutable baselines; all flow semantics live in `lib/Canvas_Flow/` and `js/`.
 
 ```mermaid
 flowchart TD
@@ -262,7 +262,7 @@ flowchart TD
 ### 5.2 Directory Tree
 
 ```text
-BEJSON_Flow/
+Canvas_Flow/
 ├── AGENTS.md                        # Standing architectural rules & implementation plan
 ├── CHANGELOG.md                     # Versioned package release notes
 ├── LICENSE                          # PolyForm Noncommercial License 1.0.0
@@ -289,7 +289,7 @@ BEJSON_Flow/
     ├── Canvas/                      # Immutable Universal Canvas Core & MTV collision engine
     └── Canvas_Flow/                 # Flow domain extension libraries
         ├── index.js                 # CommonJS unified exports facade
-        ├── flow_cli.js              # 49-column terminal CLI for BEJSON Flow files
+        ├── flow_cli.js              # 49-column terminal CLI for Canvas Flow files
         ├── lib_bejson_Canvas_Flow_core.js      # Flow store, graph mutators & simulation
         ├── lib_bejson_Canvas_Flow_errors.js    # Error registry (codes 650-660)
         ├── lib_bejson_Canvas_Flow_presets.js   # Shape presets, custom fields & stop evaluator
@@ -307,7 +307,7 @@ BEJSON_Flow/
 
 ### 6.1 Center-First Coordinate Addressing
 
-Every node in BEJSON Flow is addressed exclusively by its geometric center coordinate $(c_x, c_y)$. Top-left bounding coordinates $(x, y)$ are derived dynamically at render time:
+Every node in Canvas Flow is addressed exclusively by its geometric center coordinate $(c_x, c_y)$. Top-left bounding coordinates $(x, y)$ are derived dynamically at render time:
 
 $$x = c_x - \frac{\text{size}}{2}, \qquad y = c_y - \frac{\text{size}}{2}$$
 
@@ -442,7 +442,7 @@ Full flow diagrams serialize as validated BEJSON 104a documents with 15 node fie
 
 ### 8.2 Sanitized Node Options Schema (`flow_node_options_schema`)
 
-When exporting a node's option configuration for sharing or reuse (`store.exportNodeOptionsSchema(nodeId)`), BEJSON Flow strips all personal identifiers, node UUIDs, session specifics, coordinates, and runtime values, outputting a pure structural BEJSON 104a schema:
+When exporting a node's option configuration for sharing or reuse (`store.exportNodeOptionsSchema(nodeId)`), Canvas Flow strips all personal identifiers, node UUIDs, session specifics, coordinates, and runtime values, outputting a pure structural BEJSON 104a schema:
 
 ```json
 {

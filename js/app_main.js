@@ -7,8 +7,19 @@
 (function () {
   'use strict';
 
+  // Flow app default canvas mode: 0 legacy, 1 scaled world, 2 paged 2x2 world.
+  // The core and libraries keep their own default (0); only this app opts into the new mode.
+  const DEFAULT_CANVAS_MODE = 2;
+  const canvasMode = (function () {
+    try {
+      const q = new URLSearchParams(window.location.search).get('canvas_mode');
+      if (q === '0' || q === '1' || q === '2') return Number(q);
+    } catch (_e) { /* ignore */ }
+    return DEFAULT_CANVAS_MODE;
+  })();
+
   const store = (window.BEJSON_CANVAS_FLOW && typeof window.BEJSON_CANVAS_FLOW.createFlowStore === 'function')
-    ? window.BEJSON_CANVAS_FLOW.createFlowStore({ name: 'untitled_flow' })
+    ? window.BEJSON_CANVAS_FLOW.createFlowStore({ name: 'untitled_flow', canvasMode: canvasMode })
     : window.BEJSON_CANVAS_CORE.createCanvasStore();
   const state = store.state;
 
@@ -34,8 +45,15 @@
   const viewObjectsCheck = document.getElementById('be-check-objects');
   const viewSchemaCheck = document.getElementById('be-check-schema');
 
+  const camera = window.BEAppCamera.init({
+    store: store,
+    stage: stage,
+    world: document.getElementById('be-world')
+  });
+
   // Initialize separated UI modules
   const tools = window.BEAppTools.init({
+    camera: camera,
     store: store,
     runtime: runtime,
     mainToolsTrack: mainToolsTrack,
@@ -44,6 +62,7 @@
   });
 
   const rulers = window.BEAppRulers.init({
+    camera: camera,
     store: store,
     stage: stage,
     baseGridCanvas: baseGridCanvas,
@@ -53,6 +72,7 @@
   });
 
   const canvas = window.BEAppCanvas.init({
+    camera: camera,
     store: store,
     stage: stage,
     objectLayer: objectLayer,
@@ -201,7 +221,16 @@
     }
   });
 
+  camera.onChange(function () {
+    rulers.drawRulersAndGrid();
+    canvas.renderConnectors();
+    rulers.updateHud();
+  });
+
   store.subscribe(function (_s, reason) {
+    if (camera.enabled && (reason === 'file:import' || reason === 'file:new')) {
+      camera.fitInitial();
+    }
     if (reason === 'file:import' || reason === 'view:grid') {
       rulers.drawRulersAndGrid();
       syncMenuChecks(panels.panelState);
@@ -209,7 +238,7 @@
   });
 
   window.addEventListener('resize', function () {
-    rulers.drawRulersAndGrid();
+    if (camera.enabled) camera.apply(); else rulers.drawRulersAndGrid();
     rulers.updateHud();
   });
 
@@ -217,6 +246,7 @@
   tools.renderMainTools();
   tools.renderToolOptions();
   tools.updateStageCursor();
+  camera.fitInitial();
   rulers.drawRulersAndGrid();
   canvas.renderShapes();
   rulers.updateHud();
@@ -232,6 +262,7 @@
     tools: tools,
     rulers: rulers,
     canvas: canvas,
-    panels: panels
+    panels: panels,
+    camera: camera
   };
 })();

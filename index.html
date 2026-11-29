@@ -95,8 +95,10 @@
 
       <div class="be-canvas-stage" id="be-canvas-stage">
         <canvas class="be-base-grid" id="be-base-grid"></canvas>
-        <svg class="be-connector-layer" id="be-connector-layer"></svg>
-        <div class="be-object-layer" id="be-object-layer"></div>
+        <div class="be-world" id="be-world">
+          <svg class="be-connector-layer" id="be-connector-layer"></svg>
+          <div class="be-object-layer" id="be-object-layer"></div>
+        </div>
         <div class="be-coords-hud" id="be-coords-hud">X: 0  Y: 0</div>
       </div>
 
@@ -397,6 +399,7 @@
   <script src="lib/Canvas_Flow/lib_bejson_Canvas_Flow_templates.js"></script>
 
   <!-- SEPARATED FRONTEND UI MODULES -->
+  <script src="js/app_camera.js"></script>
   <script src="js/app_tools.js"></script>
   <script src="js/app_rulers.js"></script>
   <script src="js/app_canvas.js"></script>

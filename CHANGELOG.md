@@ -1,3 +1,21 @@
+# Canvas_Flow 1.1.0 (PKG 115 -> PKG 116 · 2026-11-29)
+- Fix: resolved pointer/control fighting in `js/app_camera.js`, `js/app_canvas.js`, and `js/app_tools.js`. Added `window` `pointerup`/`pointercancel`/`blur` cleanup and mouse pointer deduplication in `app_camera.js` so stale pointers from modal/off-stage releases can no longer trigger phantom pinch-zoom on single-pointer pan or block node selection/drag. Checked `.be-anchor-hit` taps before `camera.handlePointerDown` in `app_canvas.js`, and prevented `Selector` main tool from toggling off to `null` in `app_tools.js` (clicking `Selector` while in `Pan` switches back to `selector-primary`).
+- Added Playwright E2E controls test suite `dev/test_playwright_controls.py` verifying pan without zoom, tool switching, and node selection/dragging after modal interactions.
+- Bumped `Package_Version` to `116` in `bejson_project.json` with new `Versioned_UUID`.
+
+# Canvas_Flow 1.1.0 (PKG 114 -> PKG 115 · 2026-11-26)
+- Rename: project, local folder, GitHub repo, and metadata renamed from BEJSON_Flow to Canvas_Flow (bejson_project.json, AGENTS.md, README.md, INSTRUCTIONS.md, .nomedia, dev docs). Earlier entries keep the original name. No library or application code changed.
+
+# BEJSON_Flow 1.1.0 (PKG 113 -> PKG 114 · 2026-11-23)
+- Fix: grid/border canvas rendered at dpr x size on high-DPI screens (missing CSS width/height), making page borders and labels huge. Page border now 1px, 70% red; label 10px.
+
+# BEJSON_Flow 1.1.0 (PKG 112 -> PKG 113 · 2026-11-23)
+- Flow app now defaults to canvas mode 2 (`DEFAULT_CANVAS_MODE` in `js/app_main.js`; override `?canvas_mode=0|1|2`). Core and libraries still default to mode 0.
+- New `js/app_camera.js`: render-only pan/zoom camera (world coords unchanged), pinch / ctrl+wheel zoom, wheel/middle-button pan, LOD ghost labels.
+- Selector row-2 toolbar (modes >= 1): Pan, Zoom -, Zoom +, Fit All, 100%, page jumps X1Y1/X2Y1/X1Y2/X2Y2.
+- Rulers/grid/HUD redrawn in world coordinates with page borders and labels; pointer math and anchor radii camera-aware.
+- Verified: 0 console errors in modes 2 and 0 (Chromium); all Canvas/Flow suites pass. Pre-existing: `lib/Core/tests/test_validator_105.js` needs a missing Python module (Core untouched).
+
 # BEJSON_Flow 1.1.0 (PKG 111 -> PKG 112 · 2026-11-23)
 - Added `INSTRUCTIONS.md` (apply, verify, canvas_mode usage, remaining work). No code changes.
 

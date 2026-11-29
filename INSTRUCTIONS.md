@@ -1,10 +1,10 @@
-# BEJSON Flow V1.1.0 PKG112: Instructions
+# Canvas Flow V1.1.0 PKG112: Instructions
 
 **Author:** Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 **Contents:** canvas core 1.1.0 with the `canvas_mode` gate (0 legacy, 1 scaled world, 2 paged 2x2), Flow integration, tests.
 
 ## 1. Apply to your repo
-1. Unzip this package over your local `BEJSON_Flow` working copy (`bejson_project.json` sits at the zip root).
+1. Unzip this package over your local `Canvas_Flow` working copy (`bejson_project.json` sits at the zip root).
 2. `lib/lib_bejson_canvas_core.js` was removed on purpose (stale duplicate, see `dev/dead_code.md`). Delete it locally if it remains.
 3. Case warning: your git index tracks `lib/core/` (lowercase) but the app uses `lib/Core/`. Git will show `lib/core/*` as deleted and
    `lib/Core/` as new. Contents are byte-identical to the baseline. Either commit the rename deliberately

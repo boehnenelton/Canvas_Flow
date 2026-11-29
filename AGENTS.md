@@ -1,9 +1,15 @@
-# AGENTS.md — BEJSON Flow
+# AGENTS.md — Canvas Flow
 
-**Name:** AGENTS.md (BEJSON Flow)  
-**Description:** Standing operational rules, architectural separation of concerns, immutability constraints, spatial coordinate laws, and flow execution discipline for the BEJSON Flow application.  
 
-**Project:** BEJSON Flow (`BEJSON_Flow`)  
+USER NOTE
+I wsnt each node to have an active status of false by default When the flow runs and the note becomes active in the flow you should flip into true and then back off as it passes the node 
+
+
+
+**Name:** AGENTS.md (Canvas Flow)  
+**Description:** Standing operational rules, architectural separation of concerns, immutability constraints, spatial coordinate laws, and flow execution discipline for the Canvas Flow application.  
+
+**Project:** Canvas Flow (`Canvas_Flow`)  
 **Status:** Active  
 **Version:** `1.1.0`  
 **Date Created:** 2026-11-22  
@@ -98,7 +104,7 @@ Every component must maintain single-responsibility modular isolation:
    - `lib_bejson_Canvas_Flow_runtime.js`: Asynchronous step-by-step execution controller supporting Play, Pause, Resume, Stop, live `time_running` tracking, and event hooks for UI highlighting.
    - `lib_bejson_Canvas_Flow_validator.js`: Flow structural validator enforcing Start/End presence, directed graph reachability, dead-end detection, loopback validity, stop condition syntax, and valid variable configurations.
    - `lib_bejson_Canvas_Flow_templates.js`: Reusable flow starter topologies (Linear Pipeline, Feature Gate Branching, and Counter Accumulator Loop).
-   - `flow_cli.js`: 49-column CLI tool for creating, mutating, inspecting, validating, and simulating BEJSON Flow files from the terminal.
+   - `flow_cli.js`: 49-column CLI tool for creating, mutating, inspecting, validating, and simulating Canvas Flow files from the terminal.
    - `index.js`: CommonJS facade exporting all flow modules.
 
 4. **`js/` (Frontend UI Presentation):**
