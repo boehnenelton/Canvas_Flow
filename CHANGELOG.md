@@ -1,3 +1,18 @@
+# Canvas_Flow 1.2.0 (PKG 118 -> PKG 119 · 2026-12-07)
+- Made the **Pan** (hand) tool option (`selector-pan`) unconditionally available on the lower Selector toolbar in `js/app_tools.js` regardless of `camera.enabled`.
+- Added **View -> Show Zoom** (`data-action="view:zoom"`, `#be-check-zoom`) in `index.html` and `js/app_main.js`, toggling compact bottom-right `+` / `-` zoom overlay buttons (`#be-zoom-overlay`, `css/behtml_base.css`) wired to `camera.zoomIn()` / `camera.zoomOut()`.
+- Bumped `Package_Version` to `119` in `bejson_project.json` with a new `Versioned_UUID`.
+
+# Canvas_Flow 1.2.0 (PKG 117 -> PKG 118 · 2026-12-07)
+- Enabled **Snap to Grid** by default at startup (`store.setSnapToGrid(true)` in `js/app_main.js`), wired `state.snapToGrid` / `setSnapToGrid` / 32px grid snapping in `lib/Canvas_Flow/lib_bejson_Canvas_Flow_core.js`, and added the `View -> Snap to Grid` toggle (`#be-check-snap`) in `index.html`.
+- Added empty-canvas swipe/drag panning (`camera.startPan(e)` in `js/app_camera.js`, triggered when swiping/dragging on empty canvas space in `js/app_canvas.js`).
+- Bumped `Package_Version` to `118` in `bejson_project.json` with a new `Versioned_UUID`.
+
+# Canvas_Flow 1.2.0 (PKG 116 -> PKG 117 · 2026-12-07)
+- Synced `lib/Canvas/lib_bejson_canvas_core.js` from `libraries_105/Lib_JS/Canvas/` (`1.1.0` -> `1.2.0`, SHA-256 `c9a1b536a936`, Snap-to-Grid support, default OFF).
+- Synced all 12 `lib/Core/lib_bejson_Core_*.js` modules from `libraries_105/Lib_JS/Core/` and `lib/Canvas_Flow/lib_bejson_Canvas_Flow_errors.js` (`Release_Version: 311`) from `libraries_105/Lib_JS/Canvas_Flow/`.
+- Updated `lib/Canvas/tests/test_canvas_core.js` VERSION assertion to `1.2.0` and bumped `Package_Version` to `117` in `bejson_project.json` with a new `Versioned_UUID`.
+
 # Canvas_Flow 1.1.0 (PKG 115 -> PKG 116 · 2026-11-29)
 - Fix: resolved pointer/control fighting in `js/app_camera.js`, `js/app_canvas.js`, and `js/app_tools.js`. Added `window` `pointerup`/`pointercancel`/`blur` cleanup and mouse pointer deduplication in `app_camera.js` so stale pointers from modal/off-stage releases can no longer trigger phantom pinch-zoom on single-pointer pan or block node selection/drag. Checked `.be-anchor-hit` taps before `camera.handlePointerDown` in `app_canvas.js`, and prevented `Selector` main tool from toggling off to `null` in `app_tools.js` (clicking `Selector` while in `Pan` switches back to `selector-primary`).
 - Added Playwright E2E controls test suite `dev/test_playwright_controls.py` verifying pan without zoom, tool switching, and node selection/dragging after modal interactions.

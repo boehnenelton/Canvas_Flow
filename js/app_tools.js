@@ -68,7 +68,8 @@
       icon: HAND_SVG,
       defaultOption: 'selector-primary',
       options: [
-        { id: 'selector-primary', label: 'Selector', icon: HAND_SVG }
+        { id: 'selector-primary', label: 'Selector', icon: HAND_SVG },
+        { id: 'selector-pan', label: 'Pan', icon: HAND_SVG, showLabelAlways: true }
       ]
     },
     {
@@ -119,7 +120,6 @@
   function buildCameraOptions(camera) {
     const wi = (typeof camera.worldInfo === 'function') ? camera.worldInfo() : { canvasMode: 1 };
     const opts = [
-      { id: 'selector-pan', label: 'Pan', icon: PAN_SVG, showLabelAlways: true },
       { id: 'camera-zoom-out', label: 'Zoom -', icon: ZOOM_OUT_SVG, camera: 'zoomOut', showLabelAlways: true },
       { id: 'camera-zoom-in', label: 'Zoom +', icon: ZOOM_IN_SVG, camera: 'zoomIn', showLabelAlways: true },
       { id: 'camera-fit', label: 'Fit All', icon: FIT_SVG, camera: 'fit', showLabelAlways: true },
@@ -159,12 +159,14 @@
     }
 
     function updateStageCursor() {
-      if (camera && camera.enabled) {
-        camera.setPanTool(state.activeToolId === 'selector' && state.activeOptionByTool.selector === 'selector-pan');
+      const isPanSelected = state.activeToolId === 'selector' && state.activeOptionByTool.selector === 'selector-pan';
+      if (camera && typeof camera.setPanTool === 'function') {
+        camera.setPanTool(isPanSelected);
       }
+      stage.classList.toggle('be-canvas-stage--panning', isPanSelected);
       const isPlacing = state.activeToolId === 'shape' && state.activeOptionByTool.shape === 'square';
       stage.classList.toggle('be-canvas-stage--placing', isPlacing);
-      stage.classList.toggle('be-canvas-stage--selecting', !isPlacing);
+      stage.classList.toggle('be-canvas-stage--selecting', !isPlacing && !isPanSelected);
     }
 
     function renderMainTools() {

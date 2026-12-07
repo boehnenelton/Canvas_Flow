@@ -238,6 +238,19 @@
       stage.classList.toggle('be-canvas-stage--panning', panTool);
     }
 
+    function startPan(e) {
+      if (!enabled || gestureActive) return false;
+      const p = stagePoint(e);
+      panDrag = { id: e.pointerId, sx: p.x, sy: p.y, panX: cam.panX, panY: cam.panY };
+      if (gestureCb) gestureCb();
+      if (stage.setPointerCapture && e.pointerId !== undefined) {
+        try { stage.setPointerCapture(e.pointerId); } catch (_e) {}
+      }
+      stage.classList.add('be-canvas-stage--panning-active');
+      if (typeof e.preventDefault === 'function') e.preventDefault();
+      return true;
+    }
+
     return {
       enabled: enabled,
       state: cam,
@@ -254,6 +267,7 @@
       fitInitial: fitInitial,
       currentPage: currentPage,
       setPanTool: setPanTool,
+      startPan: startPan,
       isPanTool: function () { return panTool; },
       handlePointerDown: handlePointerDown,
       handlePointerMove: handlePointerMove,

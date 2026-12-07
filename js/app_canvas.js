@@ -313,6 +313,7 @@
 
     stage.addEventListener('pointerdown', function (e) {
       if (!state.isInitialized) return;
+      if (e.target.closest('.be-zoom-overlay')) return;
 
       cancelLongPressTimer();
       longPressTriggered = false;
@@ -390,6 +391,9 @@
       } else {
         if (store.selectNode) store.selectNode(null);
         else if (store.selectObject) store.selectObject(null);
+        if (camera && typeof camera.startPan === 'function') {
+          camera.startPan(e);
+        }
         rulers.updateHud(x, y);
       }
     });

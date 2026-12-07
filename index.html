@@ -39,6 +39,14 @@
             <span>Toggle 8-Lane Grid</span>
             <span class="be-menubar__check" id="be-check-grid"></span>
           </button>
+          <button type="button" class="be-menubar__option" role="menuitem" data-action="view:snap">
+            <span>Snap to Grid</span>
+            <span class="be-menubar__check" id="be-check-snap"></span>
+          </button>
+          <button type="button" class="be-menubar__option" role="menuitem" data-action="view:zoom">
+            <span>Show Zoom</span>
+            <span class="be-menubar__check" id="be-check-zoom"></span>
+          </button>
           <button type="button" class="be-menubar__option" role="menuitem" data-action="view:objects">
             <span>View Objects</span>
             <span class="be-menubar__check" id="be-check-objects"></span>
@@ -98,6 +106,10 @@
         <div class="be-world" id="be-world">
           <svg class="be-connector-layer" id="be-connector-layer"></svg>
           <div class="be-object-layer" id="be-object-layer"></div>
+        </div>
+        <div class="be-zoom-overlay be-hidden" id="be-zoom-overlay" aria-label="Zoom Controls">
+          <button type="button" class="be-zoom-overlay__btn" id="be-zoom-in-btn" title="Zoom In" aria-label="Zoom In">+</button>
+          <button type="button" class="be-zoom-overlay__btn" id="be-zoom-out-btn" title="Zoom Out" aria-label="Zoom Out">&minus;</button>
         </div>
         <div class="be-coords-hud" id="be-coords-hud">X: 0  Y: 0</div>
       </div>

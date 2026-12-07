@@ -21,6 +21,9 @@
   const store = (window.BEJSON_CANVAS_FLOW && typeof window.BEJSON_CANVAS_FLOW.createFlowStore === 'function')
     ? window.BEJSON_CANVAS_FLOW.createFlowStore({ name: 'untitled_flow', canvasMode: canvasMode })
     : window.BEJSON_CANVAS_CORE.createCanvasStore();
+  if (typeof store.setSnapToGrid === 'function') {
+    store.setSnapToGrid(true);
+  }
   const state = store.state;
 
   const runtime = (window.BEJSON_CANVAS_FLOW_RUNTIME && typeof window.BEJSON_CANVAS_FLOW_RUNTIME.createFlowRuntime === 'function')
@@ -42,14 +45,33 @@
   const coordsHud = document.getElementById('be-coords-hud');
 
   const viewGridCheck = document.getElementById('be-check-grid');
+  const viewSnapCheck = document.getElementById('be-check-snap');
+  const viewZoomCheck = document.getElementById('be-check-zoom');
   const viewObjectsCheck = document.getElementById('be-check-objects');
   const viewSchemaCheck = document.getElementById('be-check-schema');
+  const zoomOverlay = document.getElementById('be-zoom-overlay');
+  const zoomInBtn = document.getElementById('be-zoom-in-btn');
+  const zoomOutBtn = document.getElementById('be-zoom-out-btn');
+  let showZoomControls = false;
 
   const camera = window.BEAppCamera.init({
     store: store,
     stage: stage,
     world: document.getElementById('be-world')
   });
+
+  if (zoomInBtn) {
+    zoomInBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (camera && typeof camera.zoomIn === 'function') camera.zoomIn();
+    });
+  }
+  if (zoomOutBtn) {
+    zoomOutBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (camera && typeof camera.zoomOut === 'function') camera.zoomOut();
+    });
+  }
 
   // Initialize separated UI modules
   const tools = window.BEAppTools.init({
@@ -85,6 +107,9 @@
 
   function syncMenuChecks(panelState) {
     if (viewGridCheck) viewGridCheck.textContent = state.showGrid ? 'ON' : '';
+    if (viewSnapCheck) viewSnapCheck.textContent = state.snapToGrid ? 'ON' : '';
+    if (viewZoomCheck) viewZoomCheck.textContent = showZoomControls ? 'ON' : '';
+    if (zoomOverlay) zoomOverlay.classList.toggle('be-hidden', !showZoomControls);
     if (viewObjectsCheck) viewObjectsCheck.textContent = panelState.showObjects ? 'ON' : '';
     if (viewSchemaCheck) viewSchemaCheck.textContent = panelState.showSchema ? 'ON' : '';
   }
@@ -173,6 +198,14 @@
         store.setShowGrid(!state.showGrid);
         rulers.drawRulersAndGrid();
         syncMenuChecks(panels.panelState);
+      } else if (action === 'view:snap') {
+        if (typeof store.setSnapToGrid === 'function') {
+          store.setSnapToGrid(!state.snapToGrid);
+        }
+        syncMenuChecks(panels.panelState);
+      } else if (action === 'view:zoom') {
+        showZoomControls = !showZoomControls;
+        syncMenuChecks(panels.panelState);
       } else if (action === 'view:objects') {
         panels.toggleObjectsPanel();
       } else if (action === 'view:schema') {
@@ -233,6 +266,9 @@
     }
     if (reason === 'file:import' || reason === 'view:grid') {
       rulers.drawRulersAndGrid();
+      syncMenuChecks(panels.panelState);
+    }
+    if (reason === 'view:snap') {
       syncMenuChecks(panels.panelState);
     }
   });
