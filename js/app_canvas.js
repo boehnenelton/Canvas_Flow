@@ -434,10 +434,117 @@
       rulers.updateHud();
     });
 
+    function takeScreenshot() {
+      const w = Math.max(1, stage.clientWidth || 800);
+      const h = Math.max(1, stage.clientHeight || 600);
+      const dpr = Math.min(2, window.devicePixelRatio || 2);
+      const out = document.createElement('canvas');
+      out.width = Math.floor(w * dpr);
+      out.height = Math.floor(h * dpr);
+      const c = out.getContext('2d');
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Background
+      c.fillStyle = '#FFFFFF';
+      c.fillRect(0, 0, w, h);
+
+      // Optional grid canvas snapshot (already aligned with camera)
+      const gridCanvas = document.getElementById('be-base-grid');
+      if (state.showGrid && gridCanvas && gridCanvas.width > 0 && gridCanvas.height > 0) {
+        try { c.drawImage(gridCanvas, 0, 0, w, h); } catch (_e) {}
+      }
+
+      const camK = camera.enabled ? camera.state.k : 1;
+      const camX = camera.enabled ? camera.state.panX : 0;
+      const camY = camera.enabled ? camera.state.panY : 0;
+
+      c.save();
+      c.translate(camX, camY);
+      c.scale(camK, camK);
+
+      // Connectors & arrows
+      const connectors = store.getConnectors ? store.getConnectors() : [];
+      connectors.forEach(function (conn) {
+        if (!conn.sourceCenter || !conn.targetCenter) return;
+        c.strokeStyle = conn.isLoopback ? '#DE2626' : '#000000';
+        c.lineWidth = 2;
+        c.beginPath();
+        if (conn.isLoopback && Array.isArray(conn.waypoints) && conn.waypoints.length >= 2) {
+          c.moveTo(conn.waypoints[0].x, conn.waypoints[0].y);
+          for (let i = 1; i < conn.waypoints.length; i++) {
+            c.lineTo(conn.waypoints[i].x, conn.waypoints[i].y);
+          }
+        } else {
+          c.moveTo(conn.sourceCenter.cx, conn.sourceCenter.cy);
+          c.lineTo(conn.targetCenter.cx, conn.targetCenter.cy);
+        }
+        c.stroke();
+
+        if (conn.flowArrow) {
+          const arrow = conn.flowArrow;
+          const arrowLen = arrow.length || 10;
+          const rad = arrow.angleRad;
+          const tipX = arrow.tipX;
+          const tipY = arrow.tipY;
+          c.fillStyle = conn.isLoopback ? '#DE2626' : '#000000';
+          c.beginPath();
+          c.moveTo(tipX, tipY);
+          c.lineTo(tipX - arrowLen * Math.cos(rad - Math.PI / 6), tipY - arrowLen * Math.sin(rad - Math.PI / 6));
+          c.lineTo(tipX - arrowLen * Math.cos(rad + Math.PI / 6), tipY - arrowLen * Math.sin(rad + Math.PI / 6));
+          c.closePath();
+          c.fill();
+        }
+      });
+
+      // Nodes
+      const nodes = store.getNodes ? store.getNodes() : (state.shapes || []);
+      nodes.forEach(function (node) {
+        const sz = node.size || 64;
+        const left = node.cx - sz / 2;
+        const top = node.cy - sz / 2;
+        const nodeType = node.type || 'shape';
+
+        c.fillStyle = '#FFFFFF';
+        c.fillRect(left, top, sz, sz);
+        c.strokeStyle = (nodeType === 'start' || nodeType === 'end' || nodeType === 'loopback') ? '#DE2626' : '#000000';
+        c.lineWidth = 2;
+        c.strokeRect(left + 1, top + 1, sz - 2, sz - 2);
+
+        // Header pill
+        c.fillStyle = (nodeType === 'start' || nodeType === 'end' || nodeType === 'loopback') ? '#DE2626' : '#000000';
+        c.fillRect(left + 2, top + 2, sz - 4, 14);
+        c.fillStyle = '#FFFFFF';
+        c.font = '700 9px "Roboto Mono", monospace';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        const pillText = nodeType === 'start' ? 'START' : nodeType === 'end' ? 'END' : nodeType === 'redirect' ? 'GATE' : nodeType === 'variable' ? 'VAR' : nodeType === 'loopback' ? 'LOOP' : 'STEP';
+        c.fillText(pillText, node.cx, top + 9, sz - 6);
+
+        // Node label
+        c.fillStyle = '#000000';
+        c.font = '600 10px "Inter", sans-serif';
+        c.fillText(String(node.label || nodeType).slice(0, 16), node.cx, node.cy + 6, sz - 8);
+      });
+
+      c.restore();
+
+      const dataUrl = out.toDataURL('image/png');
+      const safeName = String(state.dbName || 'flow').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      const filename = `${safeName}_screenshot.png`;
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      return { dataUrl: dataUrl, filename: filename, width: out.width, height: out.height };
+    }
+
     return {
       renderShapes: renderShapes,
       renderConnectors: renderConnectors,
-      setPanels: setPanels
+      setPanels: setPanels,
+      takeScreenshot: takeScreenshot
     };
   }
 

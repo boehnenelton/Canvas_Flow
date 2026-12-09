@@ -210,6 +210,10 @@
         panels.toggleObjectsPanel();
       } else if (action === 'view:schema') {
         panels.toggleSchemaPanel();
+      } else if (action === 'view:screenshot') {
+        if (canvas && typeof canvas.takeScreenshot === 'function') {
+          canvas.takeScreenshot();
+        }
       }
       closeAllMenus();
       return;

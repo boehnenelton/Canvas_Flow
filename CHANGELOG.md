@@ -1,3 +1,8 @@
+# Canvas_Flow 1.2.0 (PKG 121 -> PKG 122 - 2026-12-08)
+- Added **View -> Take Screenshot** (`data-action="view:screenshot"`) in `index.html`, `js/app_main.js`, and `js/app_canvas.js` (`takeScreenshot()`) rendering connectors, arrows, and flow nodes to a 2x DPR PNG download.
+- Verified `js/app_camera.js` `clampPan()` keeps viewport centerpoint locked inside world bounds across all zoom levels.
+- Bumped `Package_Version` to `122` in `bejson_project.json` with a new `Versioned_UUID`.
+
 # Canvas_Flow 1.2.0 (PKG 118 -> PKG 119 · 2026-12-07)
 - Made the **Pan** (hand) tool option (`selector-pan`) unconditionally available on the lower Selector toolbar in `js/app_tools.js` regardless of `camera.enabled`.
 - Added **View -> Show Zoom** (`data-action="view:zoom"`, `#be-check-zoom`) in `index.html` and `js/app_main.js`, toggling compact bottom-right `+` / `-` zoom overlay buttons (`#be-zoom-overlay`, `css/behtml_base.css`) wired to `camera.zoomIn()` / `camera.zoomOut()`.
