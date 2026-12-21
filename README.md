@@ -1,4 +1,5 @@
 # Canvas Flow
+- **Domains**: `[global, document, graphics, branding]`
 
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm_Noncommercial_1.0.0-DE2626.svg)](LICENSE)
 [![Format: BEJSON 104a / MFDB-132](https://img.shields.io/badge/Format-BEJSON_104a_%7C_MFDB--132-000000.svg)](index.html)

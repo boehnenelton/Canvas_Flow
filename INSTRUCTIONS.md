@@ -1,4 +1,5 @@
 # Canvas Flow V1.1.0 PKG112: Instructions
+- **Domains**: `[global, document, graphics, branding]`
 
 **Author:** Elton Boehnen · boehnenelton2024@gmail.com · boehnenelton2024.pages.dev · github.com/boehnenelton
 **Contents:** canvas core 1.1.0 with the `canvas_mode` gate (0 legacy, 1 scaled world, 2 paged 2x2), Flow integration, tests.

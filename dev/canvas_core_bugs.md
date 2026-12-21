@@ -1,4 +1,5 @@
 # Canvas Core Audit & Bug Record
+- **Domains**: `[global, document, graphics, branding]`
 `lib/Canvas/lib_bejson_canvas_core.js` · rewritten 2026-11-23 · core v1.1.0 · Canvas Flow PKG111
 
 The 2026-11-22 record (BUG-CC-01..06) described v1.0.0. Re-audited against the shipped v1.0.1 file: five of six were already
